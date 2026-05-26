@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Dashboard Đại Lý — Phác Đồ Cây Lúa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            g9: '#1B4332', g8: '#1B6B3A', g7: '#2D9A52', g6: '#27AE60',
+            g5: '#4CAF50', g4: '#81C784', g2: '#C8E6C9', g1: '#E8F5E9',
+            y6: '#D97706', y5: '#F59E0B', y4: '#FBBF24', y3: '#FCD34D', y1: '#FEF9E7',
+            r5: '#EF4444', r1: '#FEE2E2', o5: '#F97316', o1: '#FFF3E0',
+            b5: '#3B82F6', b1: '#EFF6FF',
+            t1: '#111827', t2: '#374151', t3: '#6B7280', t4: '#9CA3AF',
+          },
+          fontFamily: { sans: ['"Segoe UI"', 'system-ui', 'sans-serif'] },
+          boxShadow: { card: '0 2px 12px rgba(0,0,0,.08)', 'card-lg': '0 8px 32px rgba(0,0,0,.12)' },
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+@layer base {
+  html { @apply text-lg bg-green-50; }
+  body { @apply font-sans text-t1 bg-green-50 max-w-[480px] mx-auto min-h-screen relative overflow-x-hidden antialiased; }
+  * { @apply box-border; -webkit-tap-highlight-color: transparent; }
+}
+
+@layer components {
+  .top-nav { @apply sticky top-0 z-[100] bg-g8 text-white flex items-center gap-3 px-4 py-3.5 shadow-md; }
+  .top-nav .back-btn { @apply bg-white/20 border-0 text-white w-9 h-9 rounded-full text-lg cursor-pointer flex items-center justify-center shrink-0 no-underline; }
+  .top-nav h1 { @apply text-[1.1rem] font-bold flex-1 leading-tight; }
+
+  .bottom-nav { @apply fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t border-g2 flex z-[100] shadow-[0_-2px_12px_rgba(0,0,0,.08)]; }
+  .bnav-item { @apply flex-1 flex flex-col items-center py-2.5 px-1 cursor-pointer gap-0.5 border-0 bg-transparent text-t3 transition-colors duration-200 no-underline; }
+  .bnav-item.active { @apply text-g7; }
+  .bnav-item .bi { @apply text-[1.4rem] leading-none; }
+  .bnav-item span { @apply text-[0.65rem] font-semibold whitespace-nowrap; }
+
+  .page { @apply min-h-screen pb-20 fade-in; }
+
+  .card { @apply bg-white rounded-2xl p-[18px] shadow-card mb-3.5; }
+  .card-sm { @apply bg-white rounded-[10px] p-3.5 shadow-card mb-2.5; }
+
+  .badge { @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[0.72rem] font-bold; }
+  .badge-green { @apply bg-g2 text-g8; }
+  .badge-yellow { @apply bg-y1 text-y6; }
+  .badge-red { @apply bg-r1 text-red-700; }
+  .badge-orange { @apply bg-o1 text-orange-700; }
+  .badge-blue { @apply bg-b1 text-blue-700; }
+
+  .btn { @apply flex items-center justify-center gap-2 px-6 py-4 rounded-2xl text-base font-bold border-0 cursor-pointer transition-colors duration-200 w-full no-underline; }
+  .btn-primary { @apply bg-g7 text-white hover:bg-g8; }
+  .btn-secondary { @apply bg-y4 text-t1; }
+  .btn-outline { @apply bg-transparent border-2 border-g7 text-g7; }
+  .btn-sm { @apply py-[11px] px-[18px] text-[0.9rem] rounded-[10px]; }
+  .btn-zalo { @apply bg-[#0068FF] text-white; }
+  .btn-row { @apply flex gap-2.5 flex-wrap; }
+  .btn-row .btn { @apply flex-1; }
+
+  .hero { @apply text-white px-5 pt-7 pb-8 relative overflow-hidden bg-gradient-to-br from-g8 via-g6 to-y4; }
+  .hero::after { content: "🌾"; @apply absolute -right-2.5 -bottom-2.5 text-[120px] opacity-[0.12] rotate-[15deg]; }
+  .hero h2 { @apply text-[1.6rem] font-extrabold leading-tight mb-2; }
+  .hero p { @apply text-base opacity-90 mb-5 leading-normal; }
+
+  .section-title { @apply text-[1.15rem] font-extrabold text-g9 mb-3.5 flex items-center gap-2; }
+  .section { @apply px-4 pt-5 pb-1; }
+
+  .timeline-scroll { @apply flex gap-2.5 overflow-x-auto py-1 px-0.5 pb-2 scrollbar-none; }
+  .tl-item { @apply shrink-0 flex flex-col items-center gap-1.5 cursor-pointer min-w-[72px] no-underline; }
+  .tl-dot { @apply w-[52px] h-[52px] rounded-full flex items-center justify-center text-[1.4rem] border-[3px] border-transparent transition-all duration-200 relative; }
+  .tl-item.active .tl-dot { @apply border-g7 shadow-[0_0_0_4px_rgba(39,174,96,.2)]; }
+  .tl-label { @apply text-[0.65rem] font-bold text-center text-t2 leading-tight max-w-[70px]; }
+  .tl-days { @apply text-[0.58rem] text-t4 text-center; }
+
+  .progress-bar { @apply bg-g2 rounded-full h-2 overflow-hidden mb-1.5; }
+  .progress-fill { @apply h-full rounded-full bg-gradient-to-r from-g7 to-y4 transition-all duration-500; }
+
+  .stage-hero { @apply px-5 pt-6 pb-5 text-white relative overflow-hidden; }
+  .stage-hero h2 { @apply text-2xl font-extrabold mb-1; }
+  .stage-hero .stage-days { @apply text-base opacity-[0.85] mb-3; }
+  .stage-progress { @apply flex items-center gap-2.5 mb-3.5; }
+  .stage-progress span { @apply text-[0.8rem] font-bold opacity-90; }
+  .stage-rice-icon { @apply text-[80px] absolute right-3 top-3 opacity-25; }
+
+  .info-row { @apply flex gap-2.5 mb-3.5; }
+  .info-row .card-sm { @apply flex-1 mb-0; }
+  .info-label { @apply text-[0.7rem] text-t3 font-semibold mb-1; }
+  .info-value { @apply text-[1.05rem] font-extrabold text-t1; }
+
+  .product-card { @apply bg-white rounded-[10px] p-3.5 border-l-4 border-g6 mb-2.5 shadow-card; }
+  .product-name { @apply text-base font-extrabold text-t1 mb-1; }
+  .product-amount { @apply text-[0.85rem] text-g7 font-bold mb-0.5; }
+  .product-use { @apply text-[0.8rem] text-t3; }
+
+  .disease-card { @apply bg-r1 rounded-[10px] py-3 px-3.5 border-l-4 border-r5 mb-2.5 flex gap-3 items-start; }
+  .disease-icon { @apply text-[1.6rem] shrink-0; }
+  .disease-name { @apply text-[0.95rem] font-bold text-red-700 mb-0.5; }
+  .disease-tip { @apply text-[0.78rem] text-t2; }
+
+  .checklist-item { @apply flex items-center gap-3 py-3.5 border-b border-g1 cursor-pointer; }
+  .checklist-item:last-child { @apply border-b-0; }
+  .check-box { @apply w-7 h-7 rounded-lg border-[2.5px] border-g4 flex items-center justify-center shrink-0 transition-all duration-200 text-[0.9rem]; }
+  .checklist-item.done .check-box { @apply bg-g6 border-g6 text-white; }
+  .check-label { @apply text-[0.95rem] font-semibold text-t1; }
+  .checklist-item.done .check-label { @apply text-t3 line-through; }
+
+  .soil-grid { @apply grid grid-cols-2 gap-2.5 mb-4; }
+  .soil-card { @apply bg-white rounded-[10px] p-4 text-center cursor-pointer border-[3px] border-transparent transition-all duration-200 shadow-card; }
+  .soil-card.selected { @apply border-g7 bg-g1; }
+  .soil-card .soil-icon { @apply text-[2.2rem] mb-1.5; }
+  .soil-card .soil-name { @apply text-[0.9rem] font-extrabold text-t1; }
+  .soil-card .soil-desc { @apply text-[0.7rem] text-t3 mt-0.5; }
+
+  .npk-bar { @apply mb-2.5; }
+  .npk-label { @apply flex justify-between mb-1; }
+  .npk-label span { @apply text-[0.8rem] font-bold; }
+  .npk-track { @apply bg-g2 rounded-full h-2.5 overflow-hidden; }
+  .npk-fill { @apply h-full rounded-full transition-all duration-500; }
+  .npk-n { @apply bg-gradient-to-r from-g6 to-[#6FCF97]; }
+  .npk-p { @apply bg-gradient-to-r from-y5 to-y3; }
+  .npk-k { @apply bg-gradient-to-r from-b5 to-blue-300; }
+
+  .calc-input-row { @apply flex flex-col gap-1.5 mb-3.5; }
+  .calc-label { @apply text-[0.85rem] font-bold text-t2; }
+  .calc-input { @apply border-2 border-g2 rounded-[10px] py-[13px] px-[15px] text-base font-semibold bg-white text-t1 w-full outline-none transition-colors duration-200 focus:border-g6; }
+
+  .result-card { @apply bg-gradient-to-br from-g8 to-g6 text-white rounded-2xl p-5 mb-3.5; }
+  .result-big { @apply text-[2.2rem] font-black leading-none; }
+  .result-label { @apply text-[0.85rem] opacity-[0.85] mt-1; }
+
+  .compare-row { @apply grid grid-cols-2 gap-2.5 mb-3.5; }
+  .compare-card { @apply rounded-[10px] p-3.5 text-center; }
+  .compare-card.old { @apply bg-r1 border-2 border-red-200; }
+  .compare-card.new { @apply bg-g1 border-2 border-g4; }
+  .compare-num { @apply text-2xl font-black mb-0.5; }
+  .compare-card.old .compare-num { @apply text-red-600; }
+  .compare-card.new .compare-num { @apply text-g8; }
+  .compare-sub { @apply text-[0.72rem] font-semibold text-t3; }
+
+  .combo-card { @apply bg-white rounded-2xl p-[18px] shadow-card mb-3.5 border-t-4 border-g6; }
+  .combo-title { @apply text-[1.05rem] font-extrabold text-t1 mb-1; }
+  .combo-subtitle { @apply text-[0.8rem] text-t3 mb-3; }
+  .combo-items { @apply flex flex-wrap gap-1.5 mb-3; }
+  .combo-item { @apply bg-g1 rounded-lg px-2.5 py-1.5 text-[0.8rem] font-bold text-g8; }
+  .combo-footer { @apply flex justify-between items-center; }
+  .combo-price { @apply text-xl font-black text-g7; }
+  .combo-ha { @apply text-[0.75rem] text-t3; }
+
+  .notify-card { @apply bg-white rounded-2xl p-[18px] shadow-card mb-3.5; }
+  .notify-header { @apply flex justify-between items-center mb-3; }
+  .notify-title { @apply text-base font-extrabold; }
+  .channel-row { @apply flex gap-2 mb-3 flex-wrap; }
+  .channel-btn { @apply flex items-center gap-1.5 py-2 px-3.5 rounded-[10px] border-0 text-[0.85rem] font-bold cursor-pointer transition-colors duration-200; }
+  .channel-btn.zalo { @apply bg-[#0068FF] text-white; }
+  .channel-btn.sms { @apply bg-violet-700 text-white; }
+  .channel-btn.fb { @apply bg-[#1877F2] text-white; }
+
+  .toggle { @apply w-12 h-[26px] bg-gray-300 rounded-[13px] relative cursor-pointer transition-colors duration-300 border-0; }
+  .toggle.on { @apply bg-g6; }
+  .toggle::after { content: ""; @apply absolute top-[3px] left-[3px] w-5 h-5 bg-white rounded-full transition-all duration-300; }
+  .toggle.on::after { @apply left-[25px]; }
+
+  .stat-grid { @apply grid grid-cols-2 gap-2.5 mb-3.5; }
+  .stat-card { @apply bg-white rounded-[10px] p-3.5 shadow-card text-center; }
+  .stat-num { @apply text-[1.8rem] font-black text-g8 leading-none; }
+  .stat-label { @apply text-[0.72rem] text-t3 font-semibold mt-1; }
+
+  .farmer-row { @apply flex items-center gap-3 py-3 border-b border-g1; }
+  .farmer-avatar { @apply w-11 h-11 rounded-full bg-g2 flex items-center justify-center text-[1.3rem] shrink-0; }
+  .farmer-name { @apply text-[0.95rem] font-bold text-t1 mb-0.5; }
+  .farmer-meta { @apply text-[0.75rem] text-t3; }
+  .farmer-stage { @apply ml-auto shrink-0; }
+
+  .chip { @apply inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[0.8rem] font-bold bg-g1 text-g8 border-[1.5px] border-g4 cursor-pointer transition-all duration-200; }
+  .chip.selected { @apply bg-g7 text-white border-g7; }
+
+  .divider { @apply h-2 bg-g1 mb-4 mt-4; }
+
+  .alert { @apply bg-o1 rounded-[10px] py-3 px-3.5 border-l-4 border-o5 mb-2.5 text-[0.85rem] text-t2 flex gap-2.5 items-start; }
+
+  .video-thumb { @apply bg-gradient-to-br from-neutral-900 to-neutral-700 rounded-2xl h-[200px] flex items-center justify-center relative overflow-hidden cursor-pointer mb-2; }
+  .video-thumb::after { content: "▶"; @apply text-white text-[2.5rem] bg-white/15 w-[60px] h-[60px] rounded-full flex items-center justify-center backdrop-blur-sm; }
+  .video-title { @apply text-[0.85rem] font-bold text-t2; }
+}
+
+@layer utilities {
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeIn .35s ease both; }
+
+  @keyframes pulse-soft {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  .rice-anim { animation: pulse-soft 2s ease-in-out infinite; }
+}
+  </style>
+</head>
+<body>
+
+  <div class="top-nav" id="topNav">
+    <a class="back-btn hidden" id="backBtn" href="index.html">←</a>
+    <h1 id="navTitle">Dashboard Đại Lý</h1>
+  </div>
+
+  <main class="page">
+    <div class="hero" style="background:linear-gradient(160deg,#0D47A1,#1565C0,#42A5F5)">
+      <div class="text-[0.8rem] opacity-70 mb-2">📊 DASHBOARD ĐẠI LÝ</div>
+      <h2>Quản Trị<br>Đại Lý</h2>
+      <p>Theo dõi mùa vụ — Quản lý nông dân</p>
+    </div>
+    <div class="section">
+      <div class="section-title">📈 Tổng Quan</div>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-num">128</div>
+          <div class="stat-label">Nông dân theo dõi</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">340 ha</div>
+          <div class="stat-label">Tổng diện tích</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">87%</div>
+          <div class="stat-label">Đúng lịch bón</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">24</div>
+          <div class="stat-label">Thông báo hôm nay</div>
+        </div>
+      </div>
+
+      <div class="section-title">🌾 Phân Bố Giai Đoạn</div>
+      <div class="card" id="stageDistCard"></div>
+
+      <div class="section-title">👨‍🌾 Nông Dân Cần Chú Ý</div>
+      <div class="card" id="alertFarmerCard"></div>
+
+      <a class="btn btn-primary mt-3" href="notify.html">🔔 Quản Lý Thông Báo</a>
+    </div>
+  </main>
+
+  <nav class="bottom-nav" id="bottomNav"></nav>
+
+  <script src="js/data.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
